@@ -14,6 +14,9 @@ chunked by an LLM, embedded into ChromaDB, and queried with query rewriting + LL
 | `Pipeline/sync_shell_to_md.py` | Cleaned shell history → `knowledge-base/shell/` |
 | `Pipeline/ingest.py` | LLM chunking + embeddings into ChromaDB (`preprocessed_db/`) |
 | `Pipeline/answer.py` | `answer_question(question, history)`: rewrite → retrieve → rerank → answer |
+| `app.py` | Gradio chat UI (answer + the retrieved context side by side) |
+| `evaluator.py` | Gradio dashboard: retrieval (MRR, nDCG, keyword coverage) and LLM-judged answer quality |
+| `evaluation/` | `eval.py` (metrics + judge), `test.py` (test model), `tests.jsonl` (your test questions) |
 
 All sync scripts redact common secrets (API keys, tokens, passwords) before writing.
 
@@ -22,8 +25,7 @@ All sync scripts redact common secrets (API keys, tokens, passwords) before writ
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install openai litellm chromadb pydantic tenacity tqdm python-dotenv requests pymupdf python-docx \
-    google-api-python-client google-auth-oauthlib
+pip install -r requirements.txt   # needs Gradio 6+
 cp .env.example .env   # then fill in your keys
 ```
 
@@ -40,10 +42,34 @@ python Pipeline/sync_shell_to_md.py
 python Pipeline/ingest.py          # build the vector DB
 ```
 
+Then chat with your data and evaluate it (run from the project root):
+
+```bash
+python app.py                      # chat UI
+python evaluator.py                # evaluation dashboard
+python -m evaluation.eval 0        # evaluate a single test from the CLI
+```
+
+Or from Python:
+
 ```python
 from Pipeline.answer import answer_question
 answer, chunks = answer_question("What DevOps jobs did I get emails about?")
 ```
+
+## Evaluation
+
+Each line of `evaluation/tests.jsonl` is a test:
+
+```json
+{"question": "...", "keywords": ["must", "appear"], "reference_answer": "...", "category": "jobs"}
+```
+
+- **Retrieval:** MRR and nDCG over the keywords found in the top-10 retrieved chunks, plus keyword coverage (%).
+- **Answer:** an LLM judge scores accuracy, completeness and relevance (1-5) against `reference_answer`.
+
+The bundled tests target the sample email data. Replace them with questions about your own knowledge base,
+and re-run `Pipeline/ingest.py` whenever the knowledge base changes.
 
 ## Privacy
 

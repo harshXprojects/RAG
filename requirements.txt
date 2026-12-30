@@ -1,0 +1,14 @@
+openai
+litellm
+chromadb
+pydantic
+tenacity
+tqdm
+python-dotenv
+requests
+pymupdf
+python-docx
+google-api-python-client
+google-auth-oauthlib
+gradio>=6
+pandas
