@@ -1,0 +1,14 @@
+# secrets
+.env
+credentials.json
+token.json
+
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+
+# personal data & generated artifacts
+knowledge-base/
+dropzone/
+preprocessed_db/
